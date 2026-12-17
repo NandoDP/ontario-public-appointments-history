@@ -1,0 +1,42 @@
+models:
+  - name: stg_appointments
+    description: "One row per appointment position and capture date. There is no unique key; multiple vacant positions within the same organization may produce identical rows."
+    columns:
+      - name: capture_date
+        description: "Date of the source capture."
+        data_tests:
+          - not_null
+      - name: ministry_en
+        description: "Responsible ministry, in English."
+        data_tests:
+          - not_null
+      - name: ministry_fr
+        description: "Responsible ministry, in French."
+        data_tests:
+          - not_null
+      - name: agency_en
+        description: "Associated agency, in English."
+        data_tests:
+          - not_null
+      - name: agency_fr
+        description: "Associated agency, in French."
+        data_tests:
+          - not_null
+      - name: position_en
+        description: "Appointment position, in English."
+        data_tests:
+          - not_null
+      - name: position_fr
+        description: "Appointment position, in French."
+        data_tests:
+          - not_null
+      - name: location
+        description: "Appointment location, when provided."
+      - name: appointee
+        description: "Name of the appointed member; null or blank when the position is vacant."
+      - name: term_start_date
+        description: "Start date of the appointment term."
+      - name: term_end_date
+        description: "End date of the appointment term; may be null for filled positions (14 rows in the 2026-12-17 capture)."
+      - name: is_vacant
+        description: "Whether the appointment has no named member."
