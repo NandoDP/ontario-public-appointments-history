@@ -1,3 +1,11 @@
 __pycache__/
 .pytest_cache/
 .venv/
+transform/target/
+transform/dbt_packages/
+transform/logs/
+*.duckdb
+
+logs/
+
+transform/.user.yml
