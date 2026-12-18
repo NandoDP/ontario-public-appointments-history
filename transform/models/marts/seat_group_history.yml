@@ -1,0 +1,214 @@
+# Documents seat history and tests its output grain and period logic.
+models:
+  - name: seat_group_history
+    description: "Seat groups with validity periods during which their counts remain unchanged."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - seat_group_key
+              - valid_from
+    columns:
+      - name: seat_group_key
+        data_tests:
+          - not_null
+      - name: seat_count
+        data_tests:
+          - not_null
+      - name: valid_from
+        data_tests:
+          - not_null
+      - name: valid_to
+        data_tests:
+          - not_null
+      - name: is_current
+        data_tests:
+          - not_null
+unit_tests:
+  - name: seat_group_history_handles_count_changes_and_reappearance
+    description: "Starts new periods when a group's count changes or when it returns after being absent."
+    model: seat_group_history
+    given:
+      - input: ref('int_seat_groups')
+        format: dict
+        rows:
+          - capture_date: "2026-01-01"
+            seat_group_key: changing
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Changing seat
+            position_fr: Siege variable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 2
+          - capture_date: "2026-01-01"
+            seat_group_key: stable
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Stable seat
+            position_fr: Siege stable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 1
+          - capture_date: "2026-01-02"
+            seat_group_key: changing
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Changing seat
+            position_fr: Siege variable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 2
+          - capture_date: "2026-01-02"
+            seat_group_key: stable
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Stable seat
+            position_fr: Siege stable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 1
+          - capture_date: "2026-01-03"
+            seat_group_key: changing
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Changing seat
+            position_fr: Siege variable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 3
+          - capture_date: "2026-01-03"
+            seat_group_key: stable
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Stable seat
+            position_fr: Siege stable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 1
+          - capture_date: "2026-01-04"
+            seat_group_key: stable
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Stable seat
+            position_fr: Siege stable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 1
+          - capture_date: "2026-01-05"
+            seat_group_key: changing
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Changing seat
+            position_fr: Siege variable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 3
+          - capture_date: "2026-01-05"
+            seat_group_key: stable
+            ministry_en: Example Ministry
+            ministry_fr: Ministere Exemple
+            position_en: Stable seat
+            position_fr: Siege stable
+            agency_en: Example Agency
+            agency_fr: Organisme Exemple
+            location: null
+            appointee: null
+            term_start_date: null
+            term_end_date: null
+            seat_count: 1
+    expect:
+      format: dict
+      rows:
+        - seat_group_key: changing
+          ministry_en: Example Ministry
+          ministry_fr: Ministere Exemple
+          position_en: Changing seat
+          position_fr: Siege variable
+          agency_en: Example Agency
+          agency_fr: Organisme Exemple
+          location: null
+          appointee: null
+          term_start_date: null
+          term_end_date: null
+          seat_count: 2
+          valid_from: "2026-01-01"
+          valid_to: "2026-01-02"
+          is_current: false
+        - seat_group_key: changing
+          ministry_en: Example Ministry
+          ministry_fr: Ministere Exemple
+          position_en: Changing seat
+          position_fr: Siege variable
+          agency_en: Example Agency
+          agency_fr: Organisme Exemple
+          location: null
+          appointee: null
+          term_start_date: null
+          term_end_date: null
+          seat_count: 3
+          valid_from: "2026-01-03"
+          valid_to: "2026-01-03"
+          is_current: false
+        - seat_group_key: changing
+          ministry_en: Example Ministry
+          ministry_fr: Ministere Exemple
+          position_en: Changing seat
+          position_fr: Siege variable
+          agency_en: Example Agency
+          agency_fr: Organisme Exemple
+          location: null
+          appointee: null
+          term_start_date: null
+          term_end_date: null
+          seat_count: 3
+          valid_from: "2026-01-05"
+          valid_to: "2026-01-05"
+          is_current: true
+        - seat_group_key: stable
+          ministry_en: Example Ministry
+          ministry_fr: Ministere Exemple
+          position_en: Stable seat
+          position_fr: Siege stable
+          agency_en: Example Agency
+          agency_fr: Organisme Exemple
+          location: null
+          appointee: null
+          term_start_date: null
+          term_end_date: null
+          seat_count: 1
+          valid_from: "2026-01-01"
+          valid_to: "2026-01-05"
+          is_current: true

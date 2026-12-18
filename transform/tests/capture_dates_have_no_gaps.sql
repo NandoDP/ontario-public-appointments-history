@@ -1,3 +1,4 @@
+-- Finds capture dates that skip the previous distinct capture date.
 with capture_dates as (
     select distinct capture_date
     from {{ ref('stg_appointments') }}

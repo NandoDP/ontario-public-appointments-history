@@ -1,3 +1,4 @@
+# Documents the staging model's grain, columns, and data quality tests.
 models:
   - name: stg_appointments
     description: "One row per appointment position and capture date. There is no unique key; multiple vacant positions within the same organization may produce identical rows."
