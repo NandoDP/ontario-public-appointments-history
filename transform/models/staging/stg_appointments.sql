@@ -1,3 +1,4 @@
+-- Stages compressed raw captures as typed bilingual appointment records.
 with source as (
 	select *
 	from read_csv(

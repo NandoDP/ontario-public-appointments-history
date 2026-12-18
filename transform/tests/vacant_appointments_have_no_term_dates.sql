@@ -1,3 +1,4 @@
+-- Finds vacant seats with a populated appointment term date.
 select *
 from {{ ref('stg_appointments') }}
 where is_vacant

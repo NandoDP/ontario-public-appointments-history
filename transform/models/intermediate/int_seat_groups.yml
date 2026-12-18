@@ -1,0 +1,23 @@
+# Documents the daily seat groups and validates their composite grain.
+models:
+  - name: int_seat_groups
+    description: "Appointment seat groups by capture date, with the number of identical seats."
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - capture_date
+              - seat_group_key
+    columns:
+      - name: capture_date
+        description: "Date of the source capture."
+        data_tests:
+          - not_null
+      - name: seat_group_key
+        description: "MD5 fingerprint of the business columns defining a seat group."
+        data_tests:
+          - not_null
+      - name: seat_count
+        description: "Number of identical seats in this group on the capture date."
+        data_tests:
+          - not_null

@@ -1,3 +1,4 @@
+# Defines the local and production DuckDB profiles used by dbt.
 transform:
   outputs:
     dev:
