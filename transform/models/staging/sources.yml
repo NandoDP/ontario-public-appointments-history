@@ -1,0 +1,6 @@
+sources:
+  - name: raw_appointments
+    tables:
+      - name: appointments
+        meta:
+          external_location: "read_csv('../data/raw/*/*.csv.gz', filename=true, all_varchar=true)"

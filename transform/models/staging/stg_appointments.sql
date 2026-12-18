@@ -1,12 +1,7 @@
 -- Stages compressed raw captures as typed bilingual appointment records.
 with source as (
 	select *
-	from read_csv(
-		'../data/raw/*/*.csv.gz',
-		filename = true,
-		union_by_name = true,
-		all_varchar = true
-	)
+	from {{ source('raw_appointments', 'appointments') }}
 )
 
 select

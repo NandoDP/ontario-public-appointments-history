@@ -1,0 +1,53 @@
+from datetime import datetime, timezone
+from pathlib import Path
+
+from capture import capture, download
+from dagster import (
+    AssetExecutionContext,
+    AssetKey,
+    Definitions,
+    MaterializeResult,
+    MetadataValue,
+    asset,
+)
+from dagster_dbt import DbtCliResource, DbtProject, dbt_assets
+
+
+transform_dir = Path(__file__).resolve().parent.parent / "transform"
+data_dir = transform_dir.parent / "data"
+dbt_project = DbtProject(
+    project_dir=transform_dir,
+    profiles_dir=transform_dir,
+)
+dbt_project.prepare_if_dev()
+
+
+@dbt_assets(manifest=dbt_project.manifest_path, project=dbt_project)
+def dbt_models(context: AssetExecutionContext, dbt: DbtCliResource):
+    yield from dbt.cli(["build"], context=context).stream()
+
+
+@asset(key=AssetKey(["raw_appointments", "appointments"]))
+def capture_appointments(context: AssetExecutionContext) -> MaterializeResult:
+    raw, source_filename = download()
+    entry = capture(raw, source_filename, data_dir, datetime.now(timezone.utc))
+    context.log.info(
+        "Captured %s rows for %s (%s vacant)",
+        entry["rows"],
+        entry["capture_date"],
+        entry["vacant_rows"],
+    )
+    return MaterializeResult(
+        metadata={
+            "capture_date": MetadataValue.text(entry["capture_date"]),
+            "rows": MetadataValue.int(int(entry["rows"])),
+            "vacant_rows": MetadataValue.int(int(entry["vacant_rows"])),
+            "sha256": MetadataValue.text(entry["sha256"]),
+        }
+    )
+
+
+defs = Definitions(
+    assets=[capture_appointments, dbt_models],
+    resources={"dbt": DbtCliResource(project_dir=dbt_project)},
+)
