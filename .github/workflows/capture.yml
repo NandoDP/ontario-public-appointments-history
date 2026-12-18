@@ -6,6 +6,7 @@ on:
     # scheduled jobs queued at :00 are the most delayed.
     - cron: "17 10 * * *"
     # Catch up if the previous run was missed (e.g., due to downtime).
+    # The capture replaces the file for the current day, so a second run does not create a duplicate.
     - cron: "17 16 * * *"
   workflow_dispatch:
 
