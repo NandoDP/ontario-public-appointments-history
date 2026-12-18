@@ -5,6 +5,7 @@ on:
     # 10:17 UTC, early morning in Ontario. Off the hour on purpose:
     # scheduled jobs queued at :00 are the most delayed.
     - cron: "17 10 * * *"
+    # Catch up if the previous run was missed (e.g., due to downtime).
     - cron: "17 16 * * *"
   workflow_dispatch:
 
