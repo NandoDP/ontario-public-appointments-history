@@ -1,0 +1,6 @@
+pytest==8.3.5
+dbt-duckdb==1.12.0
+dbt-core==1.12.8
+dagster==1.13.34
+dagster-webserver==1.13.34
+dagster-dbt==0.29.34

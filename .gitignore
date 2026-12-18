@@ -9,3 +9,5 @@ transform/logs/
 logs/
 
 transform/.user.yml
+
+.tmp_dagster_home_*/
