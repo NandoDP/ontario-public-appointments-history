@@ -55,6 +55,7 @@ all_assets_job = define_asset_job(
     selection=AssetSelection.all(),
 )
 daily_schedule = ScheduleDefinition(
+    name="daily_schedule",
     job=all_assets_job,
     cron_schedule="17 10 * * *",
     execution_timezone="UTC",

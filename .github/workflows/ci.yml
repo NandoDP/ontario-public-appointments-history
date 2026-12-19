@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - run: dbt parse --profiles-dir .
+        working-directory: transform
       - run: pytest -q
+      - run: dagster definitions validate -m orchestration.definitions
       - run: dbt build --profiles-dir .
         working-directory: transform

@@ -28,11 +28,14 @@ that were not captured. **The archive starts on 2026-12-17.**
 ## What is in the repository
 
 ```
-capture.py                    download, validate, store, record
-data/raw/YYYY/YYYY-MM-DD.csv.gz   the file exactly as received, gzip-compressed
-data/manifest.csv             one line per capture
-tests/                        pytest suite for the capture logic
-.github/workflows/capture.yml scheduled job, every day at 10:17 UTC
+capture.py                       download, validate, store, record
+data/raw/YYYY/YYYY-MM-DD.csv.gz  the file exactly as received, gzip-compressed
+data/manifest.csv                one line per capture
+transform/                       dbt staging, seat groups, history, and data tests
+orchestration/definitions.py     Dagster assets, job, and schedule
+tests/                           pytest suite
+docs/                            project documentation and Dagster graph screenshot
+.github/workflows/               daily capture and CI workflows
 ```
 
 `data/manifest.csv` columns: `capture_date`, `captured_at_utc`, `source_filename`
@@ -63,13 +66,45 @@ Other choices:
   "no change" distinguishable from "no capture".
 - **Standard library only**: the scheduled job installs nothing.
 
-## Run it
+## Pipeline and local orchestration
+
+```mermaid
+flowchart LR
+    capture["Daily capture<br/>(capture.py)"] --> staging["Appointments staging<br/>(stg_appointments)"]
+    staging --> groups["Seat groups<br/>(int_seat_groups)"]
+    groups --> history["Seat group history<br/>(seat_group_history)"]
+```
+
+![Dagster asset graph showing capture, staging, seat groups, and seat group history](docs/dagster-asset-graph.png)
+
+A dbt snapshot only records source state when it runs, so a missed run can lose
+that change; this model instead rebuilds the full history from the archived
+capture files.
+
+GitHub Actions is the production scheduler; Dagster currently runs locally for
+asset lineage and pipeline checks. Only the GitHub Actions capture bot commits
+changes under `data/`; a local capture writes to your working tree, not the
+shared repository history.
+
+To run the capture, transformations, and checks locally:
 
 ```bash
-python capture.py                       # download and store today's file
-python capture.py --from-file copy.csv  # same, from a local copy
-pip install pytest && pytest            # tests
+python -m pip install -r requirements.txt
+python capture.py                       # download today's capture
+python capture.py --from-file copy.csv  # or use a local CSV instead
+cd transform
+dbt parse --profiles-dir .
+dbt build --profiles-dir .
+cd ..
+pytest -q
+dagster definitions validate -m orchestration.definitions
+dagster dev -m orchestration.definitions
 ```
+
+## Roadmap
+
+- Study people holding multiple seats to distinguish one person from namesakes.
+- Build a dashboard to explore the appointment and seat-group history.
 
 ## Read a capture
 
@@ -79,15 +114,6 @@ import pandas as pd
 df = pd.read_csv("data/raw/2026/2026-12-17.csv.gz", encoding="utf-8-sig")
 vacant = df["Member / Membre"].isna().sum()
 ```
-
-## Roadmap
-
-Only the capture exists today. Planned next:
-
-- dbt staging models and a dbt snapshot over the daily captures (who arrived, who
-  left, which terms were renewed);
-- orchestration with Dagster;
-- a study of names holding several seats: same person or namesake?
 
 ## Source and licence
 
