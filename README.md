@@ -81,6 +81,9 @@ A dbt snapshot only records source state when it runs, so a missed run can lose
 that change; this model instead rebuilds the full history from the archived
 capture files.
 
+See the [multi-seat names note](docs/multi-seat-names.md) for a dated analysis
+of repeated names in the 2026-12-19 capture.
+
 GitHub Actions is the production scheduler; Dagster currently runs locally for
 asset lineage and pipeline checks. Only the GitHub Actions capture bot commits
 changes under `data/`; a local capture writes to your working tree, not the
@@ -103,7 +106,6 @@ dagster dev -m orchestration.definitions
 
 ## Roadmap
 
-- Study people holding multiple seats to distinguish one person from namesakes.
 - Build a dashboard to explore the appointment and seat-group history.
 
 ## Read a capture
