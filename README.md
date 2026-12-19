@@ -77,9 +77,9 @@ flowchart LR
 
 ![Dagster asset graph showing capture, staging, seat groups, and seat group history](docs/dagster-asset-graph.png)
 
-The history is a replayable model rather than a dbt snapshot because it is
-rebuilt from the immutable daily CSV captures, preserving the archived evidence
-as its source of truth.
+A dbt snapshot only records source state when it runs, so a missed run can lose
+that change; this model instead rebuilds the full history from the archived
+capture files.
 
 GitHub Actions is the production scheduler; Dagster currently runs locally for
 asset lineage and pipeline checks. Only the GitHub Actions capture bot commits
@@ -90,7 +90,8 @@ To run the capture, transformations, and checks locally:
 
 ```bash
 python -m pip install -r requirements.txt
-python capture.py
+python capture.py                       # download today's capture
+python capture.py --from-file copy.csv  # or use a local CSV instead
 cd transform
 dbt parse --profiles-dir .
 dbt build --profiles-dir .
@@ -99,6 +100,11 @@ pytest -q
 dagster definitions validate -m orchestration.definitions
 dagster dev -m orchestration.definitions
 ```
+
+## Roadmap
+
+- Study people holding multiple seats to distinguish one person from namesakes.
+- Build a dashboard to explore the appointment and seat-group history.
 
 ## Read a capture
 
