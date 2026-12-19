@@ -5,10 +5,13 @@ from capture import capture, download
 from dagster import (
     AssetExecutionContext,
     AssetKey,
+    AssetSelection,
     Definitions,
     MaterializeResult,
     MetadataValue,
+    ScheduleDefinition,
     asset,
+    define_asset_job,
 )
 from dagster_dbt import DbtCliResource, DbtProject, dbt_assets
 
@@ -47,7 +50,20 @@ def capture_appointments(context: AssetExecutionContext) -> MaterializeResult:
     )
 
 
+all_assets_job = define_asset_job(
+    name="all_assets_job",
+    selection=AssetSelection.all(),
+)
+daily_schedule = ScheduleDefinition(
+    job=all_assets_job,
+    cron_schedule="17 10 * * *",
+    execution_timezone="UTC",
+)
+
+
 defs = Definitions(
     assets=[capture_appointments, dbt_models],
+    jobs=[all_assets_job],
+    schedules=[daily_schedule],
     resources={"dbt": DbtCliResource(project_dir=dbt_project)},
 )
