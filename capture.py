@@ -63,6 +63,20 @@ class CaptureError(Exception):
     """The downloaded content is not a usable appointments file."""
 
 
+def _wait_before_retry(
+    error: OSError,
+    attempt: int,
+    wait: Callable[[float], None],
+) -> None:
+    delay = DOWNLOAD_RETRY_DELAYS[attempt]
+    print(
+        f"Download attempt {attempt + 1} failed: {error}. "
+        f"Retrying in {delay} seconds.",
+        file=sys.stderr,
+    )
+    wait(delay)
+
+
 def download(
     url: str = SOURCE_URL,
     timeout: int = 120,
@@ -80,11 +94,11 @@ def download(
             retryable = error.code in (401, 403, 429) or 500 <= error.code < 600
             if not retryable or attempt == len(DOWNLOAD_RETRY_DELAYS):
                 raise
-            wait(DOWNLOAD_RETRY_DELAYS[attempt])
-        except (urllib.error.URLError, TimeoutError):
+            _wait_before_retry(error, attempt, wait)
+        except OSError as error:
             if attempt == len(DOWNLOAD_RETRY_DELAYS):
                 raise
-            wait(DOWNLOAD_RETRY_DELAYS[attempt])
+            _wait_before_retry(error, attempt, wait)
     match = re.search(r'filename="?([^";]+)"?', disposition)
     return raw, match.group(1) if match else ""
 

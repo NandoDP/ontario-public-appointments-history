@@ -35,7 +35,7 @@ def read_manifest(data_dir):
         return list(csv.DictReader(handle))
 
 
-def test_download_retries_transient_errors_then_succeeds(monkeypatch):
+def test_download_retries_transient_errors_then_succeeds(monkeypatch, capsys):
     failures = iter(
         [
             capture.urllib.error.URLError("temporary failure"),
@@ -69,6 +69,41 @@ def test_download_retries_transient_errors_then_succeeds(monkeypatch):
     assert capture.download(wait=waits.append) == (b"appointments", "appointments.csv")
     assert len(calls) == 3
     assert waits == [30, 120]
+    log = capsys.readouterr().err
+    assert "Download attempt 1 failed:" in log
+    assert "temporary failure" in log
+    assert "Retrying in 30 seconds." in log
+    assert "Download attempt 2 failed: request timed out." in log
+    assert "Retrying in 120 seconds." in log
+
+
+def test_download_retries_connection_reset(monkeypatch):
+    calls = []
+    waits = []
+
+    class Response:
+        headers = {}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def read(self):
+            return b"appointments"
+
+    def fake_urlopen(request, timeout):
+        calls.append(request)
+        if len(calls) == 1:
+            raise ConnectionResetError("connection reset")
+        return Response()
+
+    monkeypatch.setattr(capture.urllib.request, "urlopen", fake_urlopen)
+
+    assert capture.download(wait=waits.append) == (b"appointments", "")
+    assert len(calls) == 2
+    assert waits == [30]
 
 
 @pytest.mark.parametrize(
