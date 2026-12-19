@@ -16,9 +16,12 @@ import hashlib
 import io
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
+from typing import Callable
 
 SOURCE_URL = "https://www.pas.gov.on.ca/Data/Appointments"
 USER_AGENT = "ontario-public-appointments-history/1.0 (daily archive)"
@@ -42,6 +45,7 @@ MEMBER_COLUMN = EXPECTED_HEADER.index("Member / Membre")
 # The file held about 5,000 rows in late 2026. A much smaller file is an error
 # page or a truncated download, not a real state of the registry.
 MIN_ROWS = 1000
+DOWNLOAD_RETRY_DELAYS = (30, 120, 300)
 
 MANIFEST_FIELDS = [
     "capture_date",
@@ -59,12 +63,42 @@ class CaptureError(Exception):
     """The downloaded content is not a usable appointments file."""
 
 
-def download(url: str = SOURCE_URL, timeout: int = 120) -> tuple[bytes, str]:
-    """Return the raw bytes and the filename announced by the server."""
+def _wait_before_retry(
+    error: OSError,
+    attempt: int,
+    wait: Callable[[float], None],
+) -> None:
+    delay = DOWNLOAD_RETRY_DELAYS[attempt]
+    print(
+        f"Download attempt {attempt + 1} failed: {error}. "
+        f"Retrying in {delay} seconds.",
+        file=sys.stderr,
+    )
+    wait(delay)
+
+
+def download(
+    url: str = SOURCE_URL,
+    timeout: int = 120,
+    wait: Callable[[float], None] = time.sleep,
+) -> tuple[bytes, str]:
+    """Return the raw bytes and filename, retrying transient download errors."""
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        raw = response.read()
-        disposition = response.headers.get("Content-Disposition", "")
+    for attempt in range(len(DOWNLOAD_RETRY_DELAYS) + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                raw = response.read()
+                disposition = response.headers.get("Content-Disposition", "")
+            break
+        except urllib.error.HTTPError as error:
+            retryable = error.code in (401, 403, 429) or 500 <= error.code < 600
+            if not retryable or attempt == len(DOWNLOAD_RETRY_DELAYS):
+                raise
+            _wait_before_retry(error, attempt, wait)
+        except OSError as error:
+            if attempt == len(DOWNLOAD_RETRY_DELAYS):
+                raise
+            _wait_before_retry(error, attempt, wait)
     match = re.search(r'filename="?([^";]+)"?', disposition)
     return raw, match.group(1) if match else ""
 
