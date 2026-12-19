@@ -1,3 +1,4 @@
+-- Dated analysis: capture date and 12/25-seat thresholds are specific to this capture.
 with captured as (
     select
         {{ normalize_appointee_name('appointee') }} as normalized_name,

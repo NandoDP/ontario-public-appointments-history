@@ -36,8 +36,9 @@ filled seats from this capture only. It lowercases names, trims and collapses
 whitespace, removes honorific prefixes, and drops comma-delimited post-nominal
 credentials (plus recognized credentials immediately before a comma). The
 comma-formatted values in this file are credentials, not surname-first names.
-Rows are grouped by this normalized name; a group is multi-seat when it contains
-more than one row.
+For example, the invented string `Dr. Jane Doe, CPA` normalizes to `jane doe`.
+Rows are grouped by this normalized name; a group is multi-seat when it
+contains more than one row.
 
 For multi-seat groups, location is a weak triage signal:
 
@@ -45,6 +46,9 @@ For multi-seat groups, location is a weak triage signal:
 |---|---:|---:|
 | Same recorded location on every seat — same person is more plausible | 354 | 839 |
 | Different recorded locations — review | 5 | 10 |
+
+All five different-location groups consist of exactly two seats each. Four of
+the five span more than one ministry.
 
 Four filled seats have no location. Each belongs to a normalized name that
 appears only once, so those seats remain in the overall seat and name totals but
@@ -74,5 +78,6 @@ different city can reflect a move rather than a different person. The file has
 no stable person identifier or authoritative link between appointments. A
 reliable conclusion would need an official person identifier or corroborating
 appointment records or biographies that explicitly establish the same person
-and overlapping roles. No individual names are listed here because this
-classification is a hypothesis, not a verified identity match.
+and overlapping roles. More aggressive normalization can also merge different
+people and create false multi-seat groups. No individual names are listed here
+because this classification is a hypothesis, not a verified identity match.

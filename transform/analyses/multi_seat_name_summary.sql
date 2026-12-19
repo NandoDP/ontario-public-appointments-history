@@ -1,3 +1,4 @@
+-- Dated analysis: capture date and 12/25-seat bands are fixed to this capture.
 with captured as (
     select
         {{ normalize_appointee_name('appointee') }} as normalized_name,
@@ -89,6 +90,14 @@ select
     count(*) filter (
         where seat_count > 1 and location_class = 'different locations'
     ) as multi_seat_names_different_locations,
+    count(*) filter (
+        where seat_count = 2 and location_class = 'different locations'
+    ) as different_location_names_on_two_seats,
+    count(*) filter (
+        where seat_count > 1
+            and location_class = 'different locations'
+            and ministry_count > 1
+    ) as different_location_names_multiple_ministries,
     sum(seat_count) filter (
         where seat_count > 1 and location_class = 'different locations'
     ) as seats_different_locations,
